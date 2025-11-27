@@ -15,9 +15,6 @@ const server = new McpServer({
 });
 
 // Register components
-registerTools(server, weatherService);
-registerResources(server);
-registerPrompts(server);
 
 async function main() {
   const transport = new StdioServerTransport();
@@ -29,4 +26,3 @@ main().catch((error) => {
   console.error("Fatal error:", error);
   process.exit(1);
 });
-
