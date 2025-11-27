@@ -90,227 +90,48 @@ Test the provided tools:
 
 **Service method to use:** `getAllocations()`
 
-**File to create/modify:** `src/tools/listAllocationsTool.ts`
-
-**Implementation guide:**
-
-```typescript
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { AllocationService } from "../services/AllocationService.js";
-
-export function registerListAllocationsTool(
-  server: McpServer,
-  allocationService: AllocationService
-) {
-  server.registerTool(
-    "list_allocations",
-    {
-      description: "List all engineer allocations",
-      inputSchema: {},
-    },
-    async () => {
-      const allocations = await allocationService.getAllocations();
-      return {
-        content: [{ type: "text", text: JSON.stringify(allocations, null, 2) }],
-      };
-    }
-  );
-}
-```
-
-**Don't forget to:**
-
-1. Export the function from `src/tools/index.ts`
-2. Call it in `src/index.ts` to register the tool
+**File to modify:** `src/tools/listAllocationsTool.ts`
 
 ### Task 2: Create Tool to Retrieve Engineers by ID
 
 **Service method to use:** `getEngineerById(id: string)`
 
-**File to create:** `src/tools/getEngineerByIdTool.ts`
-
-**Hints:**
-
-- Use Zod schema to validate the `id` parameter: `z.string().describe("The engineer ID")`
-- Handle the case where the engineer is not found
-- Return the engineer data as JSON
+**File to modify:** `src/tools/getEngineerByIdTool.ts`
 
 ### Task 3: Create Tool to Retrieve Projects by ID
 
 **Service method to use:** `getProjectById(id: string)`
 
-**File to create:** `src/tools/getProjectByIdTool.ts`
-
-**Hints:**
-
-- Similar to Task 2, but for projects
-- Validate the `id` parameter
-- Return the project data as JSON
+**File to modify:** `src/tools/getProjectByIdTool.ts`
 
 ### Task 4: Create Tool to Retrieve Allocations by ID
 
 **Service method to use:** `getAllocationById(id: string)`
 
-**File to create:** `src/tools/getAllocationByIdTool.ts`
-
-**Hints:**
-
-- Similar to Tasks 2 and 3
-- Return the allocation data with all related information
+**File to modify:** `src/tools/getAllocationByIdTool.ts`
 
 ### Task 5: Create Tool to Allocate an Engineer
 
 **Service method to use:** `allocateEngineer(engineerId: string, projectId: string, allocationPercentage: number, startDate?: string, endDate?: string)`
 
-**File to create:** `src/tools/allocateEngineerTool.ts`
-
-**Implementation guide:**
-
-```typescript
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { z } from "zod";
-import { AllocationService } from "../services/AllocationService.js";
-
-export function registerAllocateEngineerTool(
-  server: McpServer,
-  allocationService: AllocationService
-) {
-  server.registerTool(
-    "allocate_engineer",
-    {
-      description: "Allocate an engineer to a project",
-      inputSchema: {
-        engineerId: z.string().describe("The ID of the engineer to allocate"),
-        projectId: z.string().describe("The ID of the project to allocate to"),
-        allocationPercentage: z
-          .number()
-          .min(0)
-          .max(100)
-          .describe("Allocation percentage (0-100)"),
-        startDate: z
-          .string()
-          .optional()
-          .describe("Start date (YYYY-MM-DD format)"),
-        endDate: z.string().optional().describe("End date (YYYY-MM-DD format)"),
-      },
-    },
-    async ({
-      engineerId,
-      projectId,
-      allocationPercentage,
-      startDate,
-      endDate,
-    }) => {
-      try {
-        const allocation = await allocationService.allocateEngineer(
-          engineerId,
-          projectId,
-          allocationPercentage,
-          startDate,
-          endDate
-        );
-        return {
-          content: [
-            { type: "text", text: JSON.stringify(allocation, null, 2) },
-          ],
-        };
-      } catch (error) {
-        return {
-          content: [
-            {
-              type: "text",
-              text: `Error: ${
-                error instanceof Error ? error.message : String(error)
-              }`,
-            },
-          ],
-          isError: true,
-        };
-      }
-    }
-  );
-}
-```
-
-**Key points:**
-
-- Use proper Zod validation for all parameters
-- Handle errors gracefully
-- Return meaningful error messages
+**File to modify:** `src/tools/allocateEngineerTool.ts`
 
 ### Task 6: Create Tool to Update Allocation of an Engineer
 
 **Service method to use:** `updateAllocation(allocationId: string, allocationPercentage?: number, startDate?: string, endDate?: string)`
 
-**File to create:** `src/tools/updateAllocationTool.ts`
-
-**Hints:**
-
-- All parameters except `allocationId` are optional
-- Use `.optional()` in Zod schema for optional parameters
-- Handle validation errors from the service
+**File to modify:** `src/tools/updateAllocationTool.ts`
 
 ### Task 7: Add Reference Data Resources
 
 Create resources that provide reference data to AI assistants.
 
-**File to create:** `src/resources/index.ts`
+**File to modify:** `src/resources/index.ts`
 
 **Resources to implement:**
 
 1. **Engineers Resource** (`allocation://engineers`)
-
-```typescript
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { AllocationService } from "../services/AllocationService.js";
-
-export function registerResources(
-  server: McpServer,
-  allocationService: AllocationService
-) {
-  server.registerResource(
-    "Engineers List",
-    "allocation://engineers",
-    {
-      description: "List all engineers with their details",
-      mimeType: "application/json",
-    },
-    async (uri) => {
-      const engineers = await allocationService.getEngineers();
-      return {
-        contents: [
-          {
-            uri: uri.href,
-            mimeType: "application/json",
-            text: JSON.stringify(engineers, null, 2),
-          },
-        ],
-      };
-    }
-  );
-
-  server.registerResource(
-    "Projects List",
-    "allocation://projects",
-    {
-      description: "List all projects with their details",
-      mimeType: "application/json",
-    },
-    async (uri) => {
-      const projects = await allocationService.getProjects();
-      return {
-        contents: [
-          {
-            uri: uri.href,
-            mimeType: "application/json",
-            text: JSON.stringify(projects, null, 2),
-          },
-        ],
-      };
-    }
-  );
-}
-```
+2. **Projects Resource** (`allocation://projects`)
 
 **Don't forget to:**
 
@@ -324,70 +145,8 @@ Create prompts that guide users through common tasks.
 
 **Prompts to implement:**
 
-1. **AllocateEngineerPrompt** - Guide users to allocate an engineer
-
-```typescript
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { z } from "zod";
-
-export function registerPrompts(server: McpServer) {
-  server.registerPrompt(
-    "AllocateEngineer",
-    {
-      description: "Guide to allocate an engineer to a project",
-      argsSchema: {
-        engineerName: z.string().describe("Name of the engineer"),
-        projectName: z.string().describe("Name of the project"),
-        startDate: z.string().optional().describe("Start date (YYYY-MM-DD)"),
-        endDate: z.string().optional().describe("End date (YYYY-MM-DD)"),
-      },
-    },
-    async ({ engineerName, projectName, startDate, endDate }) => {
-      let message = `Allocate engineer ${engineerName} to project ${projectName}`;
-      if (startDate) message += ` starting from ${startDate}`;
-      if (endDate) message += ` until ${endDate}`;
-      message +=
-        ". First, find the engineer and project IDs, then use the allocate_engineer tool.";
-
-      return {
-        messages: [
-          {
-            role: "user",
-            content: {
-              type: "text",
-              text: message,
-            },
-          },
-        ],
-      };
-    }
-  );
-
-  server.registerPrompt(
-    "MoveEngineerToBench",
-    {
-      description:
-        "Move an engineer to the bench (unallocate from all projects)",
-      argsSchema: {
-        engineerName: z.string().describe("Name of the engineer"),
-      },
-    },
-    async ({ engineerName }) => {
-      return {
-        messages: [
-          {
-            role: "user",
-            content: {
-              type: "text",
-              text: `Find all current allocations for engineer ${engineerName} and update them to 0% allocation to move them to the bench.`,
-            },
-          },
-        ],
-      };
-    }
-  );
-}
-```
+1. **AllocateEngineerPrompt** - Guide users to allocate an engineer accepting name, project and start and end date
+2. **MoveEngineerToBenchPrompt** - Guide users to move an engineer to the bench (unallocate from current projects)
 
 **Don't forget to:**
 
