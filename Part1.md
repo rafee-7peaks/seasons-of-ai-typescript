@@ -332,9 +332,10 @@ Prompts are pre-defined templates that help AI assistants perform common tasks.
 
 ```typescript
 server.registerPrompt(
+  "NewYorkWeather",
   {
-    name: "NewYorkWeather",
     description: "Get weather forecast and alerts for New York City",
+    argsSchema: {},
   },
   async () => {
     return {
@@ -356,9 +357,10 @@ server.registerPrompt(
 
 ```typescript
 server.registerPrompt(
+  "LosAngelesWeather",
   {
-    name: "LosAngelesWeather",
     description: "Get weather forecast and alerts for Los Angeles",
+    argsSchema: {},
   },
   async () => {
     return {
