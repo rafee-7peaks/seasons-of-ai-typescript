@@ -10,12 +10,16 @@ import { registerAllocateEngineerTool } from "./allocateEngineerTool.js";
 import { registerUpdateAllocationTool } from "./updateAllocationTool.js";
 
 export function registerTools(server: McpServer, allocationService: AllocationService) {
+  // Basic tools (already implemented as examples)
   registerListEngineersTool(server, allocationService);
   registerListProjectsTool(server, allocationService);
-  registerListAllocationsTool(server, allocationService);
-  registerGetEngineerByIdTool(server, allocationService);
-  registerGetProjectByIdTool(server, allocationService);
-  registerGetAllocationByIdTool(server, allocationService);
-  registerAllocateEngineerTool(server, allocationService);
-  registerUpdateAllocationTool(server, allocationService);
+
+  // TODO: Uncomment these as you implement each tool
+  // See Part2.md for implementation instructions
+  // registerListAllocationsTool(server, allocationService);
+  // registerGetEngineerByIdTool(server, allocationService);
+  // registerGetProjectByIdTool(server, allocationService);
+  // registerGetAllocationByIdTool(server, allocationService);
+  // registerAllocateEngineerTool(server, allocationService);
+  // registerUpdateAllocationTool(server, allocationService);
 }
